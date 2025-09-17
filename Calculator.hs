@@ -1,3 +1,7 @@
+import Data.Char (isDigit)
+
+-- Math Expressions
+
 data Expression
     = Literal Integer
     | Add Expression Expression
@@ -25,3 +29,27 @@ simplify (Subtract (Literal a) (Literal b)) = Literal (a - b)
 simplify (Multiply (Literal a) (Literal b)) = Literal (a * b)
 simplify (Divide (Literal a) (Literal b)) | a `mod` b == 0 = Literal (a `div` b)
 simplify expression = expression
+
+-- Expression parsing
+
+data Token
+    = Value Integer
+    | LeftParenthesis
+    | RightParenthesis
+    | Plus
+    | Minus
+    | Star
+    | Slash
+    deriving Show
+
+tokenize :: String -> [Token]
+tokenize "" = []
+tokenize ('(':rest) = LeftParenthesis : tokenize rest
+tokenize (')':rest) = RightParenthesis : tokenize rest
+tokenize ('+':rest) = Plus : tokenize rest
+tokenize ('-':rest) = Minus : tokenize rest
+tokenize ('*':rest) = Star : tokenize rest
+tokenize ('/':rest) = Slash : tokenize rest
+tokenize s@(c:rest) | isDigit c = Value (read digits) : tokenize remaining
+    where (digits, remaining) = span isDigit s
+tokenize (_:rest) = tokenize rest -- ignore invalid characters
