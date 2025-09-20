@@ -15,10 +15,18 @@ evaluate (Multiply left right) = evaluate left * evaluate right
 evaluate (Divide left right) = evaluate left / evaluate right
 
 simplify :: Expression -> Expression
-simplify (Add (Atom a) (Atom b)) = Atom (a + b)
-simplify (Subtract (Atom a) (Atom b)) = Atom (a - b)
-simplify (Multiply (Atom a) (Atom b)) = Atom (a * b)
-simplify (Divide (Atom a) (Atom b)) | a `mod` b == 0 = Atom (a `div` b)
+simplify (Add left right) = case (simplify left, simplify right) of
+    (Atom l, Atom r) -> Atom (l + r)
+    (l, r) -> Add l r
+simplify (Subtract left right) = case (simplify left, simplify right) of
+    (Atom l, Atom r) -> Atom (l - r)
+    (l, r) -> Subtract l r
+simplify (Multiply left right) = case (simplify left, simplify right) of
+    (Atom l, Atom r) -> Atom (l * r)
+    (l, r) -> Multiply l r
+simplify (Divide left right) = case (simplify left, simplify right) of
+    (Atom l, Atom r) | l `mod` r == 0 -> Atom (l `div` r)
+    (l, r) -> Divide l r
 simplify expression = expression
 
 instance Show Expression where
