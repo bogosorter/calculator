@@ -12,5 +12,5 @@ repl = do
     input <- getLine
     if input == "quit" || input == "q" then return ()
     else do
-        print (evaluate (parse input))
+        print (simplify (parse input))
         repl
